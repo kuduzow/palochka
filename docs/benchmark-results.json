@@ -1,0 +1,407 @@
+{
+  "public": {
+    "wmt24pp": {
+      "1": {
+        "lines": 960,
+        "positions": 4450,
+        "palochka": {
+          "misses": 8,
+          "case_differences": 42,
+          "other_edits": 0
+        },
+        "wmt26": {
+          "misses": 0,
+          "case_differences": 4,
+          "other_edits": 0
+        },
+        "normalize_ce": {
+          "misses": 0,
+          "case_differences": 4442,
+          "other_edits": 4
+        },
+        "ingush_display": {
+          "misses": 5,
+          "case_differences": 4437,
+          "other_edits": 1
+        },
+        "ingush_ocr": {
+          "misses": 64,
+          "case_differences": 4378,
+          "other_edits": 1
+        }
+      },
+      "I": {
+        "lines": 960,
+        "positions": 4450,
+        "palochka": {
+          "misses": 3,
+          "case_differences": 43,
+          "other_edits": 0
+        },
+        "wmt26": {
+          "misses": 4450,
+          "case_differences": 0,
+          "other_edits": 0
+        },
+        "normalize_ce": {
+          "misses": 0,
+          "case_differences": 4442,
+          "other_edits": 4
+        },
+        "ingush_display": {
+          "misses": 0,
+          "case_differences": 4442,
+          "other_edits": 2
+        },
+        "ingush_ocr": {
+          "misses": 62,
+          "case_differences": 4380,
+          "other_edits": 1
+        }
+      },
+      "l": {
+        "lines": 960,
+        "positions": 4450,
+        "palochka": {
+          "misses": 3,
+          "case_differences": 43,
+          "other_edits": 0
+        },
+        "wmt26": {
+          "misses": 4450,
+          "case_differences": 0,
+          "other_edits": 0
+        },
+        "normalize_ce": {
+          "misses": 0,
+          "case_differences": 4442,
+          "other_edits": 7
+        },
+        "ingush_display": {
+          "misses": 0,
+          "case_differences": 4442,
+          "other_edits": 2
+        },
+        "ingush_ocr": {
+          "misses": 62,
+          "case_differences": 4380,
+          "other_edits": 1
+        }
+      },
+      "i": {
+        "lines": 960,
+        "positions": 4450,
+        "palochka": {
+          "misses": 445,
+          "case_differences": 30,
+          "other_edits": 0
+        },
+        "wmt26": {
+          "misses": 4450,
+          "case_differences": 0,
+          "other_edits": 0
+        },
+        "normalize_ce": {
+          "misses": 0,
+          "case_differences": 4442,
+          "other_edits": 4
+        },
+        "ingush_display": {
+          "misses": 0,
+          "case_differences": 4442,
+          "other_edits": 2
+        },
+        "ingush_ocr": {
+          "misses": 62,
+          "case_differences": 4380,
+          "other_edits": 1
+        }
+      }
+    },
+    "footnotes": {
+      "probes": 956,
+      "palochka": 31,
+      "wmt26": 956,
+      "normalize_ce": 956,
+      "ingush_display": 956,
+      "ingush_ocr": 0
+    },
+    "ud_ru": {
+      "lines": 72664,
+      "probes": 495,
+      "palochka": {
+        "lines_changed": 0,
+        "digits_changed": 1
+      },
+      "wmt26": {
+        "lines_changed": 7,
+        "digits_changed": 495
+      },
+      "normalize_ce": {
+        "lines_changed": 20,
+        "digits_changed": 495
+      },
+      "ingush_display": {
+        "lines_changed": 6,
+        "digits_changed": 495
+      },
+      "ingush_ocr": {
+        "lines_changed": 4,
+        "digits_changed": 206
+      }
+    },
+    "english": {
+      "lines": 959,
+      "probes": 0,
+      "palochka": {
+        "lines_changed": 0,
+        "digits_changed": 0
+      },
+      "wmt26": {
+        "lines_changed": 0,
+        "digits_changed": 0
+      },
+      "normalize_ce": {
+        "lines_changed": 0,
+        "digits_changed": 0
+      },
+      "ingush_display": {
+        "lines_changed": 0,
+        "digits_changed": 0
+      },
+      "ingush_ocr": {
+        "lines_changed": 0,
+        "digits_changed": 0
+      }
+    }
+  },
+  "private": {
+    "restoration": {
+      "1": {
+        "lines": 5743,
+        "positions": 16874,
+        "palochka": {
+          "misses": 88,
+          "case_differences": 6827,
+          "other_edits": 0
+        },
+        "wmt26": {
+          "misses": 13,
+          "case_differences": 6901,
+          "other_edits": 0
+        },
+        "normalize_ce": {
+          "misses": 13,
+          "case_differences": 9916,
+          "other_edits": 20
+        },
+        "ingush_display": {
+          "misses": 17,
+          "case_differences": 9916,
+          "other_edits": 0
+        },
+        "ingush_ocr": {
+          "misses": 116,
+          "case_differences": 9910,
+          "other_edits": 0
+        }
+      },
+      "I": {
+        "lines": 5743,
+        "positions": 16874,
+        "palochka": {
+          "misses": 26,
+          "case_differences": 6872,
+          "other_edits": 0
+        },
+        "wmt26": {
+          "misses": 16874,
+          "case_differences": 0,
+          "other_edits": 0
+        },
+        "normalize_ce": {
+          "misses": 13,
+          "case_differences": 9916,
+          "other_edits": 20
+        },
+        "ingush_display": {
+          "misses": 14,
+          "case_differences": 9916,
+          "other_edits": 0
+        },
+        "ingush_ocr": {
+          "misses": 112,
+          "case_differences": 9910,
+          "other_edits": 0
+        }
+      },
+      "l": {
+        "lines": 5743,
+        "positions": 16874,
+        "palochka": {
+          "misses": 26,
+          "case_differences": 6872,
+          "other_edits": 0
+        },
+        "wmt26": {
+          "misses": 16874,
+          "case_differences": 0,
+          "other_edits": 0
+        },
+        "normalize_ce": {
+          "misses": 13,
+          "case_differences": 9916,
+          "other_edits": 20
+        },
+        "ingush_display": {
+          "misses": 14,
+          "case_differences": 9916,
+          "other_edits": 0
+        },
+        "ingush_ocr": {
+          "misses": 112,
+          "case_differences": 9910,
+          "other_edits": 0
+        }
+      },
+      "i": {
+        "lines": 5743,
+        "positions": 16874,
+        "palochka": {
+          "misses": 2507,
+          "case_differences": 5693,
+          "other_edits": 0
+        },
+        "wmt26": {
+          "misses": 16874,
+          "case_differences": 0,
+          "other_edits": 0
+        },
+        "normalize_ce": {
+          "misses": 13,
+          "case_differences": 9916,
+          "other_edits": 20
+        },
+        "ingush_display": {
+          "misses": 14,
+          "case_differences": 9916,
+          "other_edits": 0
+        },
+        "ingush_ocr": {
+          "misses": 112,
+          "case_differences": 9910,
+          "other_edits": 0
+        }
+      },
+      "І": {
+        "lines": 5743,
+        "positions": 16874,
+        "palochka": {
+          "misses": 1602,
+          "case_differences": 6181,
+          "other_edits": 0
+        },
+        "wmt26": {
+          "misses": 16874,
+          "case_differences": 0,
+          "other_edits": 0
+        },
+        "normalize_ce": {
+          "misses": 16874,
+          "case_differences": 0,
+          "other_edits": 20
+        },
+        "ingush_display": {
+          "misses": 14,
+          "case_differences": 9916,
+          "other_edits": 0
+        },
+        "ingush_ocr": {
+          "misses": 13,
+          "case_differences": 9916,
+          "other_edits": 0
+        }
+      }
+    },
+    "footnotes": {
+      "probes": 5740,
+      "palochka": 225,
+      "wmt26": 5740,
+      "normalize_ce": 5740,
+      "ingush_display": 5740,
+      "ingush_ocr": 0
+    },
+    "digits": {
+      "lines": 5743,
+      "probes": 44,
+      "palochka": {
+        "lines_changed": 2312,
+        "digits_changed": 1
+      },
+      "wmt26": {
+        "lines_changed": 0,
+        "digits_changed": 44
+      },
+      "normalize_ce": {
+        "lines_changed": 17,
+        "digits_changed": 44
+      },
+      "ingush_display": {
+        "lines_changed": 3635,
+        "digits_changed": 44
+      },
+      "ingush_ocr": {
+        "lines_changed": 3635,
+        "digits_changed": 9
+      }
+    },
+    "controls": {
+      "lines": 17487,
+      "probes": 0,
+      "palochka": {
+        "lines_changed": 0,
+        "digits_changed": 0
+      },
+      "wmt26": {
+        "lines_changed": 1,
+        "digits_changed": 0
+      },
+      "normalize_ce": {
+        "lines_changed": 6,
+        "digits_changed": 0
+      },
+      "ingush_display": {
+        "lines_changed": 1415,
+        "digits_changed": 0
+      },
+      "ingush_ocr": {
+        "lines_changed": 1423,
+        "digits_changed": 0
+      }
+    },
+    "controls_with_candidates": {
+      "lines": 3130,
+      "probes": 0,
+      "palochka": {
+        "lines_changed": 0,
+        "digits_changed": 0
+      },
+      "wmt26": {
+        "lines_changed": 1,
+        "digits_changed": 0
+      },
+      "normalize_ce": {
+        "lines_changed": 6,
+        "digits_changed": 0
+      },
+      "ingush_display": {
+        "lines_changed": 412,
+        "digits_changed": 0
+      },
+      "ingush_ocr": {
+        "lines_changed": 412,
+        "digits_changed": 0
+      }
+    }
+  }
+}

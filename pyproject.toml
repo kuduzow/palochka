@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "palochka"
+version = "1.0.0"
+description = "Chechen text normalization for NLP and OCR post-processing. Restores the Cyrillic palochka using context."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Kuduzow Akhmad" }]
+keywords = [
+    "chechen", "chechen-language", "palochka", "cyrillic", "unicode", "python",
+    "normalization", "text-normalization", "text-preprocessing", "nlp",
+    "corpus-cleaning", "ocr", "ocr-postprocessing", "low-resource-languages",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: Chechen",
+    "Topic :: Text Processing :: Linguistic",
+]
+
+[project.urls]
+Homepage = "https://github.com/kuduzow/palochka"
+
+[tool.setuptools]
+py-modules = ["palochka"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

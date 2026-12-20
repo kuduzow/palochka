@@ -1,0 +1,26 @@
+{
+  "eval.jsonl": {
+    "url": "https://huggingface.co/datasets/NM-development/wmt24pp-ce/resolve/044b13e0c9f7e450e0c7e107938102d9ec50386e/en-ce_CE.jsonl",
+    "sha256": "0ea7a9d23fe750bfa5fd9ab573526732efd2e29ce2906ef9decd34025b04c04b"
+  },
+  "hold_t.parquet": {
+    "url": "https://huggingface.co/datasets/universal-dependencies/universal_dependencies/resolve/cbd383da6c09e4d79342b531a3abf92ba8f1ca47/parquet/ru_taiga/dev.parquet",
+    "sha256": "1abee7ba01dd13eea6976e405189f38f5b6638821563b6cab68fe564a98837ac"
+  },
+  "hold_g.parquet": {
+    "url": "https://huggingface.co/datasets/universal-dependencies/universal_dependencies/resolve/cbd383da6c09e4d79342b531a3abf92ba8f1ca47/parquet/ru_gsd/test.parquet",
+    "sha256": "f75978036e33e5701546d655eacc8e94b06a7c84417a2c9c9a05218b71e77424"
+  },
+  "hold_p.parquet": {
+    "url": "https://huggingface.co/datasets/universal-dependencies/universal_dependencies/resolve/cbd383da6c09e4d79342b531a3abf92ba8f1ca47/parquet/ru_pud/test.parquet",
+    "sha256": "4e6fdd6eef143221eb0c546fcf3ec1c0dfeaa0502f17e22efbde59ee54a472df"
+  },
+  "hold_gd.parquet": {
+    "url": "https://huggingface.co/datasets/universal-dependencies/universal_dependencies/resolve/cbd383da6c09e4d79342b531a3abf92ba8f1ca47/parquet/ru_gsd/dev.parquet",
+    "sha256": "cb9955cd40bd91b582e678e84eb28f03b82715bd00bc8b12b62e37237779b851"
+  },
+  "hold_s.parquet": {
+    "url": "https://huggingface.co/datasets/universal-dependencies/universal_dependencies/resolve/cbd383da6c09e4d79342b531a3abf92ba8f1ca47/parquet/ru_syntagrus/train.parquet",
+    "sha256": "6894d858131187be2c4d54672587e917712509d5cb0fdd915cb8e44024ec5cdd"
+  }
+}

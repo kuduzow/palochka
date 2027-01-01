@@ -3,7 +3,7 @@
 
 The default assumes Chechen prose. Use language="mixed" when only clear
 medial substitutions are wanted. Other language tags disable editing.
-Only the optional book OCR profile uses lists of stems and names.
+Set book_ocr=False to disable the OCR rules and stem and name lists.
 """
 from __future__ import annotations
 
@@ -24,9 +24,10 @@ __all__ = [
 PALOCHKA_LOWER = "ӏ"  # U+04CF
 PALOCHKA_UPPER = "Ӏ"  # U+04C0
 PALOCHKA_CHARS = frozenset({PALOCHKA_LOWER, PALOCHKA_UPPER})
-DEFAULT_CONFUSABLES = frozenset("1Ili")
-# Opt in for OCR. Ukrainian/Belarusian І/і and table bars are real characters.
+BASIC_CONFUSABLES = frozenset("1Ili")
+# Ukrainian/Belarusian І/і and table bars are real characters in mixed text.
 EXTENDED_CONFUSABLES = frozenset("ІіΙιı１١۱ǀ|")
+DEFAULT_CONFUSABLES = BASIC_CONFUSABLES | EXTENDED_CONFUSABLES
 _CASE_MODES = ("preserve", "lower", "upper", "keep", "keep-initial")
 _INITIAL_VOWELS = frozenset("аеиоу")
 _LATIN_TWINS = dict(zip("acekmoptxy", "асекмортху"))
@@ -228,6 +229,11 @@ def _letter_name(token: _Token, fold: dict) -> bool:
                                    or _LETTER_RIGHT.match(token.after.translate(fold)))
 
 
+def _after_number_label(token: _Token) -> bool:
+    prefix = _WORD_BEFORE.search(token.before)
+    return bool(prefix and prefix[1].lower() in _NUMERIC_ABBREV)
+
+
 def _book_label(token: _Token) -> bool:
     """Protect dates, units, addresses and list markers in OCR text."""
     tail = token.shape[1:]
@@ -239,11 +245,10 @@ def _book_label(token: _Token) -> bool:
         return True
     if re.match(r"\s+(?:класс|групп|курс|этаж|ряд|кабинет|вариант)", token.after, re.I):
         return True
-    prefix = _WORD_BEFORE.search(token.before)
-    if prefix and prefix[1].lower() in _NUMERIC_ABBREV:
+    if _after_number_label(token):
         return True
     return token.after.startswith(")") or (
-        token.after.startswith(".") and _sentence_start(token.text, token.start)
+        tail in "ае" and token.after.startswith(".") and _sentence_start(token.text, token.start)
     )
 
 
@@ -316,7 +321,7 @@ class PalochkaNormalizer:
 
     def __init__(
         self, *, case: str = "keep-initial", confusables: Optional[Iterable[str]] = None,
-        keep_roman_numerals: bool = True, language: str = "ce", book_ocr: bool = False,
+        keep_roman_numerals: bool = True, language: str = "ce", book_ocr: bool = True,
     ) -> None:
         if case not in _CASE_MODES:
             raise ValueError("case must be one of: " + ", ".join(_CASE_MODES))
@@ -324,13 +329,12 @@ class PalochkaNormalizer:
         self.book_ocr = book_ocr and self.language in {"ce", "che"}
         self.case = case
         self.keep_roman_numerals = keep_roman_numerals
-        if self.book_ocr and confusables is None:
-            confusables = DEFAULT_CONFUSABLES | EXTENDED_CONFUSABLES
-        # Cyrillic І is meaningful in other languages. An explicit OCR
-        # alphabet containing it opts into the full set of positional rules.
-        self._auto_i = confusables is None
-        extra = DEFAULT_CONFUSABLES | {"І"} if self._auto_i else confusables
-        self.confusables = PALOCHKA_CHARS.union(extra)
+        # Without OCR, the original small alphabet treats Cyrillic І
+        # specially. An explicit alphabet always takes precedence.
+        self._auto_i = confusables is None and not self.book_ocr
+        if confusables is None:
+            confusables = DEFAULT_CONFUSABLES if self.book_ocr else BASIC_CONFUSABLES | {"І"}
+        self.confusables = PALOCHKA_CHARS.union(confusables)
         if not all(isinstance(ch, str) and len(ch) == 1 and not ch.isspace()
                    for ch in self.confusables):
             raise ValueError("confusables must contain single non-space characters")
@@ -453,7 +457,7 @@ class PalochkaNormalizer:
                 if k == 0:
                     capital = spaced if spaced is not None else (
                         caps or _sentence_start(text, a)
-                        or self.book_ocr and bool(_NAME.fullmatch(shape))
+                        or self.book_ocr and self.case != "preserve" and bool(_NAME.fullmatch(shape))
                     )
                 upper = self.case == "upper" or self.case != "lower" and capital
                 new = PALOCHKA_UPPER if upper else PALOCHKA_LOWER
@@ -472,7 +476,7 @@ class PalochkaNormalizer:
         medial = bool(left and right)
         digit = any(c.isdecimal() for c in run)
         if self.language == "mixed":
-            if not (medial and len(run) == 1 and run in DEFAULT_CONFUSABLES
+            if not (medial and len(run) == 1 and run in BASIC_CONFUSABLES
                     and left in "гдкптхцч" and is_vowel(right)):
                 return None, 0
         if not (is_cyrillic_letter(left) or is_cyrillic_letter(right)):
@@ -483,6 +487,14 @@ class PalochkaNormalizer:
             if not (medial and len(run) == 1 and word[j].islower()
                     and is_cyrillic_letter(left) and is_cyrillic_letter(right)
                     and (word[i - 1].islower() or left in _COMMON_ONSETS)):
+                return None, 0
+        if self.book_ocr and run in {"І", "і"}:
+            # Ukrainian endings (Марія) and capitals (МІСТО, ОБЛАСТІ)
+            # give no evidence of a glottal stop. КІАНТ and ЙОІ do.
+            if run == "і" and right in {"я", "ї", "є", "ю"}:
+                return None, 0
+            if (token.caps and left and (right or not _book_final(token))
+                    and not _ORTHOGRAPHY.search(shape, max(0, i - 6), j + 6)):
                 return None, 0
         if len(run) > 1:
             if _doubled(shape, i, j) and not token.caps and "i" not in run:
@@ -533,7 +545,8 @@ class PalochkaNormalizer:
             # Very short alphanumeric labels and open syllables overlap.
             if left not in _COMMON_ONSETS or right not in _INITIAL_VOWELS:
                 return None, 0
-            if token.caps and not _nearby(token, self._fold, adjacent=not self.book_ocr):
+            if token.caps and (_after_number_label(token)
+                               or not _nearby(token, self._fold, adjacent=not self.book_ocr)):
                 return None, 0
         return "medial", 0.999
 
@@ -600,6 +613,8 @@ class PalochkaNormalizer:
             return None, 0
         if digit:
             after = token.after
+            if shape == "неӏ" and re.match(r"\s*,?\s*а\s*\d+\b", after, re.I):
+                return None, 0  # не 1, а 2
             if after.startswith(tuple(_HYPHENS)) and _LABEL_SUFFIX.match(after[1:].lstrip()):
                 return None, 0
             if left in _COMMON_ONSETS:
@@ -640,7 +655,7 @@ def normalize_palochka(
     case: str = "keep-initial",
     language: str = "ce",
     confusables: Optional[Iterable[str]] = None,
-    book_ocr: bool = False,
+    book_ocr: bool = True,
 ) -> str:
     """Normalise palochka look-alikes in ``text``.
 
@@ -658,7 +673,7 @@ def normalize_with_report(
     case: str = "keep-initial",
     language: str = "ce",
     confusables: Optional[Iterable[str]] = None,
-    book_ocr: bool = False,
+    book_ocr: bool = True,
 ):
     """Like :func:`normalize_palochka` but returns ``(text, [Change])``."""
     return PalochkaNormalizer(
@@ -687,10 +702,10 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument(
         "--extended", action="store_true",
-        help="also treat І/і, Ι/ι, ı, １, ١, ۱, ǀ and | as candidates",
+        help="use the full OCR alphabet even with --no-book-ocr",
     )
-    p.add_argument("--book-ocr", action="store_true",
-                   help="use extended characters and Chechen book OCR rules (ce/che only)")
+    p.add_argument("--book-ocr", action=argparse.BooleanOptionalAction, default=True,
+                   help="use Chechen book OCR rules and the full alphabet (on for ce/che)")
     p.add_argument(
         "--report", help="write per-change JSONL report to this file",
     )
@@ -709,7 +724,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     else:
         text = Path(args.input).read_bytes().decode("utf-8")
 
-    confusables = DEFAULT_CONFUSABLES | EXTENDED_CONFUSABLES if args.extended else None
+    confusables = DEFAULT_CONFUSABLES if args.extended else None
 
     norm = PalochkaNormalizer(case=args.case, language=args.language,
                               confusables=confusables, book_ocr=args.book_ocr)

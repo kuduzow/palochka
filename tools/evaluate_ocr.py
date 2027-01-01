@@ -18,12 +18,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from palochka import (  # noqa: E402
     DEFAULT_CONFUSABLES,
-    EXTENDED_CONFUSABLES,
     PALOCHKA_CHARS,
     PalochkaNormalizer,
 )
-
-EXTENDED = DEFAULT_CONFUSABLES | EXTENDED_CONFUSABLES
 
 
 def _costs(a: str, b: str) -> list[list[int]]:
@@ -70,8 +67,8 @@ def alignment(raw: str, reference: str) -> dict[int, int | None]:
 def evaluate(records) -> dict:
     normalizers = {
         "default": PalochkaNormalizer(case="keep"),
-        "extended": PalochkaNormalizer(case="keep", confusables=EXTENDED),
-        "book_ocr": PalochkaNormalizer(case="keep", book_ocr=True),
+        "basic": PalochkaNormalizer(case="keep", book_ocr=False),
+        "extended": PalochkaNormalizer(case="keep", book_ocr=False, confusables=DEFAULT_CONFUSABLES),
     }
     counts = {p: Counter(restored=0, missed=0, changed_correct=0,
                          changed_ocr_error=0, ambiguous=0) for p in normalizers}
@@ -79,7 +76,7 @@ def evaluate(records) -> dict:
     for record in records:
         lines += 1
         raw, ref = record["raw"], record["reference"]
-        candidates = [i for i, c in enumerate(raw) if c in EXTENDED]
+        candidates = [i for i, c in enumerate(raw) if c in DEFAULT_CONFUSABLES]
         if not candidates:
             continue
         # Some sources transcribe both shapes as Ӏ. Never alter the input

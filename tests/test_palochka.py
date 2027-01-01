@@ -121,13 +121,10 @@ def test_final_productive_endings(norm):
     assert norm("жам1") == P("жам|")
 
 
-def test_final_other_letters_are_kept(norm):
-    # Deliberate trade-off: after other letters a final "1" may be a
-    # footnote, so it is left alone (йоӏ, неӏ, гӀурт1 ...).
-    assert norm("гӀурт1") == norm("гӀурт") + "1"
-    assert norm("йо1") == "йо1"
-    assert norm("не1") == "не1"
-    assert norm("маь1") == "маь1"
+def test_final_glottal_stops_are_restored_by_default(norm):
+    assert norm("йо1") == P("йо|")
+    assert norm("не1") == P("не|")
+    assert norm("маь1") == P("маь|")
 
 
 def test_final_footnote_is_kept(norm):
@@ -314,12 +311,14 @@ def test_empty_and_plain(norm):
 
 
 # ---------------------------------------------------------------------------
-# 8. Optional / aggressive confusables
+# 8. OCR characters and restricted alphabets
 # ---------------------------------------------------------------------------
 
-def test_pipe_is_off_by_default(norm):
-    assert norm("к|ант") == "к|ант"
-    assert norm("|у") == "|у"
+def test_pipe_is_enabled_by_default(norm):
+    assert norm("к|ант") == P("к|ант")
+    assert norm("|у") == PU("|у")
+    basic = PalochkaNormalizer(book_ocr=False)
+    assert basic("к|ант |у") == "к|ант |у"
 
 
 def test_pipe_can_be_enabled():
@@ -344,8 +343,10 @@ def test_pipe_word_edges_with_extended():
     assert n("1|2") == "1|2"
 
 
-def test_cyrillic_i_requires_mixed_case_within_a_word(norm):
+def test_cyrillic_i_in_chechen_and_ukrainian(norm):
     assert norm("кІант") == "кӏант"
+    assert norm("КІАНТ ЙОІ ІУМАР") == "КӀАНТ ЙОӀ ӀУМАР"
+    assert norm("МІСТО") == "МІСТО"
     assert norm("Іван і Марія з КИЇВСЬКОЇ ОБЛАСТІ") == "Іван і Марія з КИЇВСЬКОЇ ОБЛАСТІ"
     assert PalochkaNormalizer(confusables={"1", "I", "l"})("кІант") == "кІант"
 

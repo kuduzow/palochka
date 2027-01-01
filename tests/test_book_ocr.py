@@ -143,9 +143,10 @@ def test_book_ocr(raw, expected):
         assert a == b or (a in EXTENDED and b in PALOCHKA_CHARS)
 
 
-def test_candidates_are_opt_in():
-    assert normalize_palochka("к１ант кІант к|ант") == "к１ант кӏант к|ант"
-    assert normalize_palochka("к1ант не1 кIант", confusables={"I"}, book_ocr=True) == "к1ант не1 кӏант"
+def test_default_and_custom_alphabets():
+    assert normalize_palochka("к１ант кІант к|ант") == "кӏант кӏант кӏант"
+    assert normalize_palochka("к１ант кІант к|ант", book_ocr=False) == "к１ант кӏант к|ант"
+    assert normalize_palochka("к1ант не1 кIант", confusables={"I"}) == "к1ант не1 кӏант"
     assert normalize_palochka("к!ант", confusables={"!"}) == "кӏант"
 
 
@@ -161,7 +162,7 @@ def test_report_with_stress_and_mixed_scripts():
 @pytest.mark.parametrize("case", ["keep-initial", "preserve", "lower", "upper", "keep"])
 def test_report_and_idempotence_across_profiles(case):
     rng = random.Random(31)
-    for options in ({}, {"confusables": EXTENDED}, {"book_ocr": True}):
+    for options in ({}, {"book_ocr": False}, {"book_ocr": False, "confusables": EXTENDED}):
         norm = PalochkaNormalizer(case=case, **options)
         alphabet = "КХХаьантяІI1lаУеХ- .)\n!—|\u0301\u00ad2V5xjiӏӀ"
         for _ in range(300):
@@ -187,12 +188,26 @@ def test_file_and_cli_preserve_offsets(tmp_path):
     text = "№１а\r\nК1АНТ\r\nмаьIIе, не1"
     clean = "№１а\r\nКӀАНТ\r\nмаьӏӏе, неӏ"
     src.write_bytes(text.encode())
-    assert PalochkaNormalizer(book_ocr=True).normalize_file(src, dst) == clean
+    assert PalochkaNormalizer().normalize_file(src, dst) == clean
     assert dst.read_bytes() == clean.encode()
-    assert main([str(src), "-o", str(dst), "--report", str(report), "--book-ocr"]) == 0
+    assert main([str(src), "-o", str(dst), "--report", str(report)]) == 0
     assert dst.read_bytes() == clean.encode()
     edits = [json.loads(s) for s in report.read_text(encoding="utf8").splitlines()]
     assert [e["index"] for e in edits] == [i for i, ch in enumerate(clean) if ch in "Ӏӏ"]
+
+
+@pytest.mark.parametrize("flags, expected", [
+    ([], "йоӏ, неӏ, маьӏ. кӏант"),
+    (["--book-ocr"], "йоӏ, неӏ, маьӏ. кӏант"),
+    (["--no-book-ocr"], "йоӏ, неӏ, маь1. к|ант"),
+    (["--no-book-ocr", "--extended"], "йоӏ, неӏ, маь1. кӏант"),
+    (["--language", "mixed"], "йо1, не1, маь1. к|ант"),
+])
+def test_cli_profile_selection(tmp_path, flags, expected):
+    src, dst = tmp_path / "in", tmp_path / "out"
+    src.write_text("йо1, не1, маь1. к|ант", encoding="utf-8")
+    assert main([*flags, str(src), "-o", str(dst)]) == 0
+    assert dst.read_text(encoding="utf-8") == expected
 
 
 @pytest.mark.parametrize("raw, expected", [
@@ -203,9 +218,11 @@ def test_file_and_cli_preserve_offsets(tmp_path):
     ("ма 1а.", "ма ӏа."),
     ("61аьрг", "6ӏаьрг"),
 ])
-def test_ambiguous_book_rules_require_opt_in(raw, expected):
-    assert normalize_palochka(raw, book_ocr=True) == expected
-    assert normalize_palochka(raw, confusables=EXTENDED) == raw
+def test_chechen_defaults_and_opt_out(raw, expected):
+    assert normalize_palochka(raw) == normalize_palochka(raw, book_ocr=True) == expected
+    assert normalize_with_report(raw)[0] == expected
+    assert normalize_palochka(raw, book_ocr=False) == raw
+    assert normalize_palochka(raw, confusables=EXTENDED, book_ocr=False) == raw
     for language in ("mixed", "uk", "und"):
         assert normalize_with_report(raw, book_ocr=True, language=language) == (raw, [])
 
@@ -222,7 +239,7 @@ def test_ambiguous_book_rules_require_opt_in(raw, expected):
     ("П1хи", "П1хи"),
 ])
 def test_shared_rules(raw, expected):
-    assert normalize_palochka(raw) == normalize_palochka(raw, book_ocr=True) == expected
+    assert normalize_palochka(raw) == normalize_palochka(raw, book_ocr=False) == expected
 
 
 def test_neighbouring_tokens_do_not_trigger_a_second_pass():
@@ -237,3 +254,10 @@ def test_book_profile_respects_language_and_technical_boundaries():
     assert normalize_palochka(source, book_ocr=True, language="mixed") == mixed
     assert normalize_palochka(source, book_ocr=True, language="ru") == source
     assert normalize_palochka(source, book_ocr=True, language="che") == mixed.replace("1а.", "ӏа.")
+
+
+@pytest.mark.parametrize("language", ["ce", "CHE", "ce-RU"])
+def test_chechen_tags_enable_ocr(language):
+    norm = PalochkaNormalizer(language=language)
+    assert norm.confusables == DEFAULT_CONFUSABLES | PALOCHKA_CHARS
+    assert norm("йо1, не1, маь1. к|ант") == "йоӏ, неӏ, маьӏ. кӏант"

@@ -25,8 +25,8 @@ def test_ocr_metrics_separate_misses_false_changes_and_ambiguity():
         {"raw": "1 кг", "reference": "1 кг"},
     ])
     assert scores["lines"] == 9
-    assert scores["default"] == dict(restored=2, missed=2, changed_correct=0,
-                                     changed_ocr_error=0, ambiguous=2)
-    assert scores["extended"] == dict(scores["default"], restored=3)
-    assert scores["book_ocr"] == dict(restored=4, missed=1, changed_correct=1,
-                                      changed_ocr_error=1, ambiguous=2)
+    assert scores["basic"] == dict(restored=2, missed=2, changed_correct=0,
+                                   changed_ocr_error=0, ambiguous=2)
+    assert scores["extended"] == dict(scores["basic"], restored=3)
+    assert scores["default"] == dict(restored=4, missed=1, changed_correct=1,
+                                     changed_ocr_error=1, ambiguous=2)
